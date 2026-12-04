@@ -30,16 +30,13 @@ function SlideObject({ object, selected = false, onSelect, onMove, onResize }: S
     const onMouseUp = (upEvent: globalThis.MouseEvent) => {
       const dx = upEvent.clientX - startX;
       const dy = upEvent.clientY - startY;
-      if (resizing) onResize?.(object.id, Math.max(30, initialWidth + dx), Math.max(24, initialHeight + dy));
-      else onMove?.(object.id, Math.max(0, Math.min(800 - object.width, initialX + dx)), Math.max(0, Math.min(450 - object.height, initialY + dy)));
+      if (dx !== 0 || dy !== 0) {
+        if (resizing) onResize?.(object.id, Math.max(30, initialWidth + dx), Math.max(24, initialHeight + dy));
+        else onMove?.(object.id, Math.max(0, Math.min(800 - object.width, initialX + dx)), Math.max(0, Math.min(450 - object.height, initialY + dy)));
+      }
       document.removeEventListener('mouseup', onMouseUp);
     };
     document.addEventListener('mouseup', onMouseUp);
-  };
-
-  const handleClick = (event: MouseEvent<HTMLElement>) => {
-    event.stopPropagation();
-    onSelect?.(object.id, event.shiftKey);
   };
 
   const resizeHandle = selected ? (
@@ -54,7 +51,6 @@ function SlideObject({ object, selected = false, onSelect, onMove, onResize }: S
       <div
         style={{ ...commonStyles, fontFamily: object.fontFamily, fontSize: object.fontSize, color: object.color, whiteSpace: 'pre-wrap' }}
         onMouseDown={event => startInteraction(event, false)}
-        onClick={handleClick}
       >
         {object.content}{resizeHandle}
       </div>
@@ -62,11 +58,7 @@ function SlideObject({ object, selected = false, onSelect, onMove, onResize }: S
   }
 
   return (
-    <div
-      style={{ ...commonStyles, overflow: 'visible' }}
-      onMouseDown={event => startInteraction(event, false)}
-      onClick={handleClick}
-    >
+    <div style={{ ...commonStyles, overflow: 'visible' }} onMouseDown={event => startInteraction(event, false)}>
       <img src={object.src} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }} />
       {resizeHandle}
     </div>

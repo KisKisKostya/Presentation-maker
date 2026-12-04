@@ -1,7 +1,7 @@
 import type { Slide } from '../types/slide.js';
 import { dispatch } from '../editor.js';
 import { setSlideBackgroundColor, setSlideBackgroundImage, setSlideBackgroundGradient, clearSlideBackground } from '../functions/slide.js';
-import { addTextObject, updateTextObjectStyle } from '../functions/objects.js';
+import { addTextObject } from '../functions/objects.js';
 import { Button } from './Button.js';
 import styles from '../styles/SlideProperties.module.css';
 
@@ -39,7 +39,7 @@ function SlideProperties({ slide, selectedObjectIds = [], onSelectionClear }: Pr
     });
   };
 
-  const handleAddText = () => modifySlide((s) => addTextObject(s, 'Новый текст', 50, 50, 240, 60, 'Arial', 24, '#111111'));
+  const handleAddText = () => modifySlide(s => addTextObject(s, 'Новый текст', 50, 50, 240, 60, 'Arial', 24, '#111111'));
   const handleBgImage = () => {
     const url = prompt('Вставьте URL изображения для фона:');
     if (url) modifySlide(setSlideBackgroundImage, url);

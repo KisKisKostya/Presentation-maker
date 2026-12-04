@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import type { Presentation } from '../types/presentation.js';
-import { dispatch, setPreviewMode, undo, redo, canUndo, canRedo } from '../editor.js';
+import { dispatch, setPreviewMode, undo, redo } from '../editor.js';
 import { updatePresentationName, savePresentation } from '../functions/presentation.js';
 import { addSlide } from '../functions/slide.js';
 import { addImageObject } from '../functions/objects.js';
