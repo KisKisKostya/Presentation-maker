@@ -81,7 +81,8 @@ const presentationSlice = createSlice({
   reducers: {
     setPresentation: (state, action: PayloadAction<Presentation>) => {
       state.presentation = action.payload;
-      state.activeSlideId = action.payload.slides[0]?.id ?? action.payload.activeSlideId ?? null;
+      state.activeSlideId = action.payload.activeSlideId ?? action.payload.slides[0]?.id ?? null;
+      state.presentation.activeSlideId = state.activeSlideId;
       state.selectedObjectIds = [];
       state.past = [];
       state.future = [];
