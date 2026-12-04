@@ -1,9 +1,10 @@
 import { useRef } from 'react';
 import type { Presentation } from '../types/presentation.js';
-import { dispatch, setPreviewMode, undo, redo } from '../editor.js';
-import { updatePresentationName, savePresentation } from '../functions/presentation.js';
-import { addSlide } from '../functions/slide.js';
-import { addImageObject } from '../functions/objects.js';
+import { useAppDispatch } from '../store/hooks.js';
+import {
+  addSlide, addImageObject, updatePresentationName, undo, redo, setPreviewMode,
+} from '../store/slices/presentationSlice.js';
+import { savePresentation } from '../functions/presentation.js';
 import { TextInput } from './TextInput.js';
 import { Button } from './Button.js';
 import styles from '../styles/Toolbar.module.css';
@@ -11,21 +12,15 @@ import styles from '../styles/Toolbar.module.css';
 interface ToolbarProps { presentation: Presentation; }
 
 function Toolbar({ presentation }: ToolbarProps) {
+  const dispatch = useAppDispatch();
   const fileInput = useRef<HTMLInputElement>(null);
 
-  const handleAddSlide = () => dispatch(addSlide, 'Новый слайд');
   const handleImageFile = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      const src = String(reader.result);
-      dispatch(model => {
-        const slide = model.slides.find(s => s.id === model.activeSlideId);
-        if (!slide) return model;
-        const updated = addImageObject(slide, src, 100, 100, 300, 200);
-        return { ...model, slides: model.slides.map(s => s.id === updated.id ? updated : s) };
-      });
+      dispatch(addImageObject({ imageUrl: String(reader.result), x: 100, y: 100, width: 300, height: 200 }));
       event.target.value = '';
     };
     reader.readAsDataURL(file);
@@ -40,8 +35,8 @@ function Toolbar({ presentation }: ToolbarProps) {
   };
 
   const handleSave = () => downloadFile(`${presentation.name || 'presentation'}.json`, savePresentation(presentation), 'application/json');
-
   const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char] ?? char);
+
   const handlePdfExport = () => {
     const pages = presentation.slides.map(slide => {
       let background = 'background:#fff;';
@@ -58,22 +53,22 @@ function Toolbar({ presentation }: ToolbarProps) {
     }).join('');
     const popup = window.open('', '_blank');
     if (!popup) { alert('Разрешите всплывающие окна для экспорта PDF.'); return; }
-    popup.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(presentation.name)}</title><style>*{box-sizing:border-box}body{margin:0}.page{width:800px;height:450px;position:relative;overflow:hidden;page-break-after:always;break-after:page}@page{size:landscape;margin:0}@media print{.page{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body>${pages}<script>window.onload=()=>window.print()<\/script></body></html>`);
+    popup.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(presentation.name)}</title><style>*{box-sizing:border-box}body{margin:0}.page{width:800px;height:450px;position:relative;overflow:hidden;page-break-after:always;break-after:page}@page{size:landscape;margin:0}@media print{.page{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body>${pages}<script>window.onload=()=>window.print()<\\/script></body></html>`);
     popup.document.close();
   };
 
   return (
     <div className={styles.toolbar}>
-      <TextInput value={presentation.name} onChange={name => dispatch(updatePresentationName, name)} className={styles.nameInput} />
+      <TextInput value={presentation.name} onChange={name => dispatch(updatePresentationName(name))} className={styles.nameInput} />
       <div className={styles.actions}>
-        <Button text="+ Слайд" onClick={handleAddSlide} />
+        <Button text="+ Слайд" onClick={() => dispatch(addSlide({ slideName: 'Новый слайд' }))} />
         <Button text="+ Картинка" onClick={() => fileInput.current?.click()} />
         <input ref={fileInput} type="file" accept="image/*" onChange={handleImageFile} style={{ display: 'none' }} />
-        <Button text="Отменить" onClick={undo} />
-        <Button text="Повторить" onClick={redo} />
+        <Button text="Отменить" onClick={() => dispatch(undo())} />
+        <Button text="Повторить" onClick={() => dispatch(redo())} />
         <Button text="Сохранить JSON" onClick={handleSave} />
         <Button text="Экспорт PDF" onClick={handlePdfExport} />
-        <Button text="Предпросмотр" onClick={() => setPreviewMode(true)} />
+        <Button text="Предпросмотр" onClick={() => dispatch(setPreviewMode(true))} />
       </div>
     </div>
   );
