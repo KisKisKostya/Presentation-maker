@@ -8,7 +8,6 @@ import {
   addSlide as addSlideFn,
   removeSlides as removeSlidesFn,
   moveSlide as moveSlideFn,
-  setActiveSlide as setActiveSlideFn,
   duplicateSlide as duplicateSlideFn,
   setSlideBackgroundColor as setBgColorFn,
   setSlideBackgroundImage as setBgImageFn,
