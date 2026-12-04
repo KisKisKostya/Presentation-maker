@@ -1,5 +1,5 @@
 import { useSelector } from 'react-redux';
-import type { RootState } from '../store/index.js';
+import { getPresentation, getIsPreviewMode } from '../store/slices/selectors.js';
 import { useAppDispatch } from '../store/hooks.js';
 import { setPreviewMode } from '../store/slices/presentationSlice.js';
 import { Toolbar } from './Toolbar.js';
@@ -9,8 +9,8 @@ import { PreviewOverlay } from './PreviewOverlay.js';
 import styles from '../styles/App.module.css';
 
 function App() {
-  const presentation = useSelector((state: RootState) => state.presentation.presentation);
-  const isPreviewMode = useSelector((state: RootState) => state.presentation.isPreviewMode);
+  const presentation = useSelector(getPresentation);
+  const isPreviewMode = useSelector(getIsPreviewMode);
   const dispatch = useAppDispatch();
 
   if (!presentation) return <div>Загрузка...</div>;
