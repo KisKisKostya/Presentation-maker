@@ -1,10 +1,13 @@
 import { useRef } from 'react';
 import type { Presentation } from '../types/presentation.js';
+import { useSelector } from 'react-redux';
+import type { RootState } from '../store/index.js';
 import { useAppDispatch } from '../store/hooks.js';
 import {
   addSlide, addImageObject, updatePresentationName, undo, redo, setPreviewMode,
 } from '../store/slices/presentationSlice.js';
 import { savePresentation } from '../functions/presentation.js';
+import { getCanUndo, getCanRedo } from '../store/slices/selectors.js';
 import { TextInput } from './TextInput.js';
 import { Button } from './Button.js';
 import styles from '../styles/Toolbar.module.css';
@@ -13,6 +16,8 @@ interface ToolbarProps { presentation: Presentation; }
 
 function Toolbar({ presentation }: ToolbarProps) {
   const dispatch = useAppDispatch();
+  const canUndo = useSelector(getCanUndo);
+  const canRedo = useSelector(getCanRedo);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const handleImageFile = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -64,8 +69,8 @@ function Toolbar({ presentation }: ToolbarProps) {
         <Button text="+ Слайд" onClick={() => dispatch(addSlide({ slideName: 'Новый слайд' }))} />
         <Button text="+ Картинка" onClick={() => fileInput.current?.click()} />
         <input ref={fileInput} type="file" accept="image/*" onChange={handleImageFile} style={{ display: 'none' }} />
-        <Button text="Отменить" onClick={() => dispatch(undo())} />
-        <Button text="Повторить" onClick={() => dispatch(redo())} />
+        <Button text="Отменить" onClick={() => dispatch(undo())} disabled={!canUndo} />
+        <Button text="Повторить" onClick={() => dispatch(redo())} disabled={!canRedo} />
         <Button text="Сохранить JSON" onClick={handleSave} />
         <Button text="Экспорт PDF" onClick={handlePdfExport} />
         <Button text="Предпросмотр" onClick={() => dispatch(setPreviewMode(true))} />
