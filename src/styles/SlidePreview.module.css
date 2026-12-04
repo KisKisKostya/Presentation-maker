@@ -1,0 +1,18 @@
+.previewContainer {
+  /* Размеры слайда фиксированы для стабильного позиционирования объектов */
+  width: 800px;
+  height: 450px; /* 16:9 */
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  background-color: #fff;
+  flex-shrink: 0;
+}
+
+/* Настройки для мини-превью в списке слайдов */
+.slideList .previewContainer {
+  width: 800px;
+  height: 450px;
+  box-shadow: none;
+  border: 1px solid #ccc;
+}
