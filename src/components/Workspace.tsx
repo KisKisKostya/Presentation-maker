@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import type { Presentation } from '../types/presentation.js';
 import { useAppDispatch } from '../store/hooks.js';
-import type { RootState } from '../store/index.js';
+import { getSelectedObjectIds } from '../store/slices/selectors.js';
 import {
   clearSelection, toggleSelectObject, selectObject, undo, redo,
   removeObject, moveObject, resizeObject,
@@ -15,7 +15,7 @@ interface WorkspaceProps { presentation: Presentation; }
 
 function Workspace({ presentation }: WorkspaceProps) {
   const dispatch = useAppDispatch();
-  const selectedObjectIds = useSelector((state: RootState) => state.presentation.selectedObjectIds);
+  const selectedObjectIds = useSelector(getSelectedObjectIds);
   const activeSlide = presentation.slides.find(slide => slide.id === presentation.activeSlideId);
 
   useEffect(() => {
