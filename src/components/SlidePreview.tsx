@@ -1,34 +1,56 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, MouseEvent } from 'react';
 import type { Slide } from '../types/slide.js';
 import { SlideObject } from './SlideObject.js';
 import styles from '../styles/SlidePreview.module.css';
 
 interface SlidePreviewProps {
   slide: Slide;
+  selectedObjectIds?: string[];
+  onObjectSelect?: (objectId: string, multiSelect: boolean) => void;
+  onBackgroundClick?: () => void;
 }
 
-function SlidePreview({ slide }: SlidePreviewProps) {
+function SlidePreview({
+  slide,
+  selectedObjectIds = [],
+  onObjectSelect,
+  onBackgroundClick,
+}: SlidePreviewProps) {
   let backgroundStyle: CSSProperties = {};
 
-  // Обработка discriminated union фона
   if (slide.background.type === 'solid') {
     backgroundStyle = { backgroundColor: slide.background.color };
   } else if (slide.background.type === 'gradient') {
-    backgroundStyle = { 
-      background: `linear-gradient(${slide.background.angle}deg, ${slide.background.colors.join(', ')})` 
+    backgroundStyle = {
+      background: `linear-gradient(${slide.background.angle}deg, ${slide.background.colors.join(', ')})`,
     };
   } else if (slide.background.type === 'image') {
-    backgroundStyle = { 
+    backgroundStyle = {
       backgroundImage: `url(${slide.background.src})`,
       backgroundSize: 'cover',
-      backgroundPosition: 'center'
+      backgroundPosition: 'center',
     };
   }
 
+  const handleBackgroundClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (event.target === event.currentTarget) {
+      onBackgroundClick?.();
+    }
+  };
+
   return (
-    <div className={styles.previewContainer} style={backgroundStyle}>
+    <div
+      className={styles.previewContainer}
+      style={backgroundStyle}
+      onClick={handleBackgroundClick}
+    >
       {slide.objects.map(obj => (
-        <SlideObject key={obj.id} object={obj} />
+        <SlideObject
+          key={obj.id}
+          object={obj}
+          selected={selectedObjectIds.includes(obj.id)}
+          onSelect={onObjectSelect}
+        />
       ))}
     </div>
   );
