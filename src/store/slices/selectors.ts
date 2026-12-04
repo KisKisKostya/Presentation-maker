@@ -17,6 +17,7 @@ export const getSelectedObjects = (state: RootState): SlideObject[] => {
   return slide.objects.filter(object => state.presentation.selectedObjectIds.includes(object.id));
 };
 
+export const getSelectedObjectIds = (state: RootState) => state.presentation.selectedObjectIds;
 export const getCanUndo = (state: RootState) => state.presentation.canUndo;
 export const getCanRedo = (state: RootState) => state.presentation.canRedo;
 export const getIsPreviewMode = (state: RootState) => state.presentation.isPreviewMode;
