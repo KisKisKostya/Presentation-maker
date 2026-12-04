@@ -1,23 +1,22 @@
-import type { Presentation } from '../types/presentation.js';
-import { setPreviewMode, getPreviewMode } from '../editor.js';
+import { useSelector } from 'react-redux';
+import type { RootState } from '../store/index.js';
+import { useAppDispatch } from '../store/hooks.js';
+import { setPreviewMode } from '../store/slices/presentationSlice.js';
 import { Toolbar } from './Toolbar.js';
 import { SlideList } from './SlideList.js';
 import { Workspace } from './Workspace.js';
 import { PreviewOverlay } from './PreviewOverlay.js';
 import styles from '../styles/App.module.css';
 
-interface AppProps {
-  presentation: Presentation;
-}
+function App() {
+  const presentation = useSelector((state: RootState) => state.presentation.presentation);
+  const isPreviewMode = useSelector((state: RootState) => state.presentation.isPreviewMode);
+  const dispatch = useAppDispatch();
 
-function App({ presentation }: AppProps) {
-  if (getPreviewMode()) {
-    return (
-      <PreviewOverlay
-        presentation={presentation}
-        onClose={() => setPreviewMode(false)}
-      />
-    );
+  if (!presentation) return <div>Загрузка...</div>;
+
+  if (isPreviewMode) {
+    return <PreviewOverlay presentation={presentation} onClose={() => dispatch(setPreviewMode(false))} />;
   }
 
   return (
