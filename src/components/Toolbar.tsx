@@ -1,7 +1,6 @@
 import { useRef } from 'react';
 import type { Presentation } from '../types/presentation.js';
 import { useSelector } from 'react-redux';
-import type { RootState } from '../store/index.js';
 import { useAppDispatch } from '../store/hooks.js';
 import {
   addSlide, addImageObject, updatePresentationName, undo, redo, setPreviewMode,
