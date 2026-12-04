@@ -1,24 +1,17 @@
 import type { Presentation } from '../types/presentation.js';
-import { dispatch } from '../editor.js';
-import { setActiveSlide, removeSlides } from '../functions/slide.js';
+import { useAppDispatch } from '../store/hooks.js';
+import { setActiveSlide, removeSlides } from '../store/slices/presentationSlice.js';
 import { SlidePreview } from './SlidePreview.js';
 import styles from '../styles/SlideList.module.css';
 
-interface SlideListProps {
-  presentation: Presentation;
-}
+interface SlideListProps { presentation: Presentation; }
 
 function SlideList({ presentation }: SlideListProps) {
-  const handleSlideClick = (id: string) => {
-    dispatch(setActiveSlide, id);
-  };
+  const dispatch = useAppDispatch();
 
-  const handleSlideContextMenu = (e: React.MouseEvent, id: string) => {
-    e.preventDefault();
-    // Простое удаление по правому клику
-    if (confirm('Удалить этот слайд?')) {
-      dispatch(removeSlides, [id]);
-    }
+  const handleSlideContextMenu = (event: React.MouseEvent, id: string) => {
+    event.preventDefault();
+    if (confirm('Удалить этот слайд?')) dispatch(removeSlides({ slideIds: [id] }));
   };
 
   return (
@@ -27,13 +20,11 @@ function SlideList({ presentation }: SlideListProps) {
         <div
           key={slide.id}
           className={`${styles.slideItem} ${presentation.activeSlideId === slide.id ? styles.active : ''}`}
-          onClick={() => handleSlideClick(slide.id)}
-          onContextMenu={(e) => handleSlideContextMenu(e, slide.id)}
+          onClick={() => dispatch(setActiveSlide(slide.id))}
+          onContextMenu={event => handleSlideContextMenu(event, slide.id)}
         >
           <span className={styles.slideNumber}>{index + 1}</span>
-          <div className={styles.miniPreview}>
-            <SlidePreview slide={slide} />
-          </div>
+          <div className={styles.miniPreview}><SlidePreview slide={slide} /></div>
         </div>
       ))}
     </div>
