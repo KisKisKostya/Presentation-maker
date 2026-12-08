@@ -1,0 +1,21 @@
+.input {
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s;
+  color: #333;
+}
+
+.input:focus {
+  border-color: #4caf50;
+}
+
+/* Специфично для input type="color" */
+.input[type="color"] {
+  padding: 0;
+  width: 40px;
+  height: 30px;
+  cursor: pointer;
+}
